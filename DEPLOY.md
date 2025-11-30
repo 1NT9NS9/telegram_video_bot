@@ -34,6 +34,12 @@ gcloud iam service-accounts keys create video-bot-key.json \
 ```
 git clone <your-repo>
 cd <repo>
+
+ sudo apt-get update
+  sudo apt-get install -y python3 python3-venv python3-pip
+  # опционально, чтобы python указывал на python3:
+  sudo apt-get install -y python-is-python3
+
 python -m venv venv
 source venv/bin/activate  # or venv\Scripts\activate on Windows
 pip install -r requirements.txt

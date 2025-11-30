@@ -53,6 +53,7 @@ TRANSLATIONS = {
         "generation_start": "Генерирую видео, это может занять несколько минут...",
         "done_caption": "Готово ✅ Сохраните свое видео! Мы не храним Ваши видео",
         "generation_error_fmt": "Это приложение сделано для примера. Для генерации видео необходимо добавить API",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "Отправьте изображение (фото или документ с картинкой), затем выберите нужные настройки",
         "need_two_images_fmt": "Загрузите {which} изображение(я), затем выберите нужные настройки",
@@ -133,6 +134,8 @@ TRANSLATIONS = {
         "generation_start": "جارٍ إنشاء الفيديو، قد يستغرق ذلك بضع دقائق...",
         "done_caption": "تم ✅ احفظ فيديوك! نحن لا نخزن مقاطع الفيديو الخاصة بك",
         "generation_error_fmt": "خطأ في الإنشاء: {error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "أرسل صورة (صورة فوتوغرافية أو ملف صورة)، ثم اختر الإعدادات",
         "need_two_images_fmt": "قم برفع صورة {which}، ثم اختر الإعدادات",
@@ -213,6 +216,7 @@ TRANSLATIONS = {
         "generation_start": "Generating video, this may take a few minutes...",
         "done_caption": "Done ✅ Save your video! We do not store your videos",
         "generation_error_fmt": "Generation error: {error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "Send an image (photo or image document), then choose settings",
         "need_two_images_fmt": "Upload the {which} image(s), then choose settings",
@@ -238,6 +242,7 @@ TRANSLATIONS = {
         "prompt_add_two_images_or_switch": "Add both images or switch mode",
         "prompt_add_video_or_switch": "Add a video or switch mode",
         "prompt_add_refs_or_switch": "Add 1–3 object and 1–3 style images or switch mode",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
     },
     "hi": {
         "select_language": "भाषा चुनें",
@@ -293,6 +298,7 @@ TRANSLATIONS = {
         "generation_start": "वीडियो बनाया जा रहा है, इसमें कुछ मिनट लग सकते हैं...",
         "done_caption": "हो गया ✅ अपना वीडियो सहेज लें! हम आपके वीडियो संग्रहीत नहीं करते",
         "generation_error_fmt": "जनरेशन त्रुटि: {error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "कोई तस्वीर भेजें (फोटो या इमेज फ़ाइल), फिर सेटिंग्स चुनें",
         "need_two_images_fmt": "{which} इमेज(इमेजेस) अपलोड करें, फिर सेटिंग्स चुनें",
@@ -375,6 +381,7 @@ TRANSLATIONS = {
         "generation_start": "正在生成视频，这可能需要几分钟……",
         "done_caption": "完成 ✅ 请保存你的视频！我们不保存你的视频",
         "generation_error_fmt": "生成出错：{error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "请发送图片（照片或图片文件），然后选择参数",
         "need_two_images_fmt": "请先上传{which}图片，然后选择参数",
@@ -455,6 +462,7 @@ TRANSLATIONS = {
         "generation_start": "Génération de la vidéo, cela peut prendre quelques minutes...",
         "done_caption": "Terminé ✅ Enregistrez votre vidéo ! Nous ne stockons pas vos vidéos",
         "generation_error_fmt": "Erreur de génération : {error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "Envoyez une image (photo ou fichier image), puis choisissez les paramètres",
         "need_two_images_fmt": "Téléversez l'image {which}, puis choisissez les paramètres",
@@ -534,6 +542,7 @@ TRANSLATIONS = {
         "generation_start": "Generando video, esto puede tardar unos minutos...",
         "done_caption": "Listo ✅ ¡Guarda tu video! No almacenamos tus videos",
         "generation_error_fmt": "Error al generar: {error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "Envía una imagen (foto o archivo de imagen) y luego elige los ajustes",
         "need_two_images_fmt": "Sube la(s) imagen(es) {which} y luego elige los ajustes",
@@ -613,6 +622,7 @@ TRANSLATIONS = {
         "generation_start": "Gerando vídeo, isso pode levar alguns minutos...",
         "done_caption": "Concluído ✅ Salve seu vídeo! Nós não armazenamos seus vídeos",
         "generation_error_fmt": "Erro de geração: {error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "Envie uma imagem (foto ou arquivo de imagem), depois escolha as configurações",
         "need_two_images_fmt": "Envie a(s) imagem(ns) {which}, depois escolha as configurações",
@@ -695,6 +705,7 @@ TRANSLATIONS = {
         "generation_start": "Membuat video, ini mungkin memakan waktu beberapa menit...",
         "done_caption": "Selesai ✅ Simpan video Anda! Kami tidak menyimpan video Anda",
         "generation_error_fmt": "Kesalahan pembuatan: {error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         # Inputs
         "need_image": "Kirim gambar (foto atau berkas gambar), lalu pilih pengaturan",
@@ -776,6 +787,7 @@ TRANSLATIONS = {
         "generation_start": "ভিডিও তৈরি হচ্ছে, কয়েক মিনিট সময় লাগতে পারে...",
         "done_caption": "সম্পন্ন ✅ আপনার ভিডিও সংরক্ষণ করুন! আমরা আপনার ভিডিও সংরক্ষণ করি না",
         "generation_error_fmt": "জেনারেশন ত্রুটি: {error}",
+        "not_configured": "I created this app for working with languages. To get the video, you need to connect your project.",
 
         "need_image": "একটি ছবি পাঠান (ফটো বা ইমেজ ফাইল), তারপর সেটিংস বেছে নিন",
         "need_two_images_fmt": "{which} ছবি আপলোড করুন, তারপর সেটিংস বেছে নিন",
@@ -816,5 +828,3 @@ def tr(lang: str, key: str, **kwargs) -> str:
         except Exception:
             return text
     return text
-
-

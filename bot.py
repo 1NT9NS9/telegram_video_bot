@@ -15,6 +15,7 @@ from text_video_extend import generate_video_extend_from_video_bytes
 load_dotenv()
 
 TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+REQUIRED_GENERATION_ENV = ("PROJECT_ID", "LOCATION")
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -73,6 +74,10 @@ AUDIO_CONFIGURABLE_MODELS = {
 
 def supports_audio(model_id: str | None) -> bool:
     return bool(model_id) and model_id in AUDIO_CONFIGURABLE_MODELS
+
+
+def missing_generation_env():
+    return [name for name in REQUIRED_GENERATION_ENV if not os.getenv(name)]
 
 
 def build_main_keyboard(mode: str | None, config: dict | None = None, lang: str | None = None):
@@ -330,6 +335,12 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # Если нажата кнопка "Создать видео" — запросить описание
     if text in {tr("ru", "create_btn"), tr("en", "create_btn"), tr("zh", "create_btn"), tr("hi", "create_btn"), tr("es", "create_btn"), tr("fr", "create_btn"), tr("ar", "create_btn"), tr("bn", "create_btn"), tr("pt", "create_btn"), tr("id", "create_btn")}:
+        missing_env = missing_generation_env()
+        if missing_env:
+            await update.message.reply_text(
+                tr(context.user_data.get("lang", "ru"), "not_configured")
+            )
+            return
         mode = context.user_data.get("mode")
         if mode == "text_image" and not context.user_data.get("image_bytes"):
             await update.message.reply_text(
@@ -468,8 +479,8 @@ async def handle_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 await update.message.reply_video(video=video_bytes, filename=filename, caption=tr(context.user_data.get("lang", "ru"), "done_caption"))
                 print("Video sent successfully", flush=True)
             except Exception as e:
-                print(f"Error during generation or sending: {e!r}", flush=True)
-                await update.message.reply_text(tr(context.user_data.get("lang", "ru"), "generation_error_fmt", error=e))
+                # Quietly inform the user without verbose logging when generation is not configured or fails.
+                await update.message.reply_text(tr(context.user_data.get("lang", "ru"), "generation_error_fmt", error=""))
 
         # Запуск обработки асинхронно, не блокируя другие запросы
         asyncio.create_task(process_and_send())
@@ -652,5 +663,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
