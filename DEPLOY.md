@@ -1,45 +1,147 @@
-# Video Generation Telegram Bot
+# Deploy Guide (Google Cloud + Remote Server)
 
-This project is a multi‑mode Telegram bot that generates videos using Google Veo models. It supports multiple input modes, 10 UI languages, and configurable options like aspect ratio, resolution, audio generation, and sample count.
+This walkthrough shows how to run the Telegram bot on a Linux VM in Google Cloud. It covers IAM, auth, environment variables, code sync, and service startup. All commands are expected to be run in a shell.
 
-## Features
+## 1) Prepare Google Cloud
+1. Create a project (or pick an existing one) and note `PROJECT_ID`.
+2. Enable APIs:
+```
+gcloud services enable \
+  aiplatform.googleapis.com \
+  storage.googleapis.com
+```
+3. Create a service account for the bot:
+```
+gcloud iam service-accounts create video-bot \
+  --display-name="Video Bot"
+```
+4. Grant it roles (minimum):
+```
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:video-bot@$PROJECT_ID.iam.gserviceaccount.com" \
+  --role="roles/aiplatform.user"
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member="serviceAccount:video-bot@$PROJECT_ID.iam.gserviceaccount.com" \
+  --role="roles/storage.objectAdmin"
+```
+5. Create and download a key (store securely):
+```
+gcloud iam service-accounts keys create video-bot-key.json \
+  --iam-account=video-bot@$PROJECT_ID.iam.gserviceaccount.com
+```
 
-- 5 generation modes: Text → Video, Text+Image, Text+First/Last Image, Text+Reference Images, Text → Extend Video
-- 10 languages: ru, en, zh, hi, es, fr, ar, bn, pt, id
-- Multiple Veo models with capability-aware options
-- Configurable: samples (1–4), aspect ratio (16:9 / 9:16), optional audio, and quality (720p/1080p on supported models)
-- Privacy note: generated content is delivered to users; permanent storage not required by default
+## 2) Prep your local machine
+```
+git clone <your-repo>
+cd <repo>
+python -m venv venv
+source venv/bin/activate  # or venv\Scripts\activate on Windows
+pip install -r requirements.txt
+```
 
-## Prerequisites
+## 3) Choose a VM on Google Cloud
+- Create a small e2-medium (or similar) VM with Ubuntu/Debian.
+- Allow SSH access.
+- Copy `video-bot-key.json` and your `.env` contents later to the VM (do NOT commit them).
 
-- Python 3.11+
-- `gcloud` CLI installed and authenticated to your Google Cloud project (`gcloud auth login` and `gcloud config set project <PROJECT_ID>`)
-- A Telegram bot token from @BotFather
+## 4) Deploy to the VM (SSH)
+1. Copy the repo to the server (rsync/zip/scp). From your local machine:
+```
+rsync -av --exclude 'venv' --exclude '__pycache__' --exclude 'counters' --exclude '.env' \
+  ./ user@host:/opt/video-bot/
+```
+2. SSH into the VM:
+```
+ssh user@host
+cd /opt/video-bot
+```
+3. Install system deps:
+```
+sudo apt-get update -y
+sudo apt-get install -y python3 python3-venv python3-pip
+```
+4. Create venv and install Python deps:
+```
+python3 -m venv venv
+source venv/bin/activate
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+5. Configure Google auth (service account key):
+```
+gcloud auth activate-service-account --key-file /path/to/video-bot-key.json --project $PROJECT_ID
+gcloud config set project $PROJECT_ID
+```
 
-## Setup
+## 5) Create the environment file
+On the VM, create `.env` (not tracked in git):
+```
+cp .env.example .env
+nano .env
+```
+Fill:
+- `TELEGRAM_BOT_TOKEN=<token from @BotFather>`
+- `PROJECT_ID=<your project id>`
+- `LOCATION=<e.g., us-central1>`
+- Optional cleaner settings: `BUCKET_NAME`, `OBJECT_PREFIX`, `CLEAN_INTERVAL_SECONDS`
 
-1. Create a virtual environment and install dependencies:
-   - `python -m venv venv`
-   - `source venv/bin/activate` (Linux/macOS) or `venv\Scripts\activate` (Windows)
-   - `pip install -r requirements.txt`
+## 6) Run the bot as a service (systemd)
+Create `/etc/systemd/system/video-bot.service`:
+```
+[Unit]
+Description=Video Generation Telegram Bot
+After=network.target
 
-2. Configure environment variables:
-   - Copy `.env.example` to `.env` and fill in values
-   - Required: `TELEGRAM_BOT_TOKEN`
-   - Optional: `PROJECT_ID`, `LOCATION`, and cleaner settings used by `clean_storage.py`
+[Service]
+Type=simple
+WorkingDirectory=/opt/video-bot
+EnvironmentFile=/opt/video-bot/.env
+ExecStart=/opt/video-bot/venv/bin/python bot.py
+Restart=on-failure
+User=user
+Group=user
 
-3. Ensure Google Cloud auth is available for API calls:
-   - The code retrieves OAuth tokens via `gcloud auth print-access-token`
-   - Run `gcloud auth application-default login` if needed for client libraries
+[Install]
+WantedBy=multi-user.target
+```
+Reload and start:
+```
+sudo systemctl daemon-reload
+sudo systemctl start video-bot.service
+sudo systemctl status video-bot.service
+```
+Enable autostart (optional):
+```
+sudo systemctl enable video-bot.service
+```
+Logs:
+```
+journalctl -u video-bot.service -f
+```
 
-## Run
+## 7) (Optional) Use the deploy script
+Instead of manual steps 4–6, you can run from your local machine:
+```
+bash scripts/deploy_remote.sh user@host:/opt/video-bot
+```
+Then SSH in, create `.env`, and start the service:
+```
+sudo systemctl start video-bot.service
+sudo systemctl enable video-bot.service  # optional
+```
 
-- Start the bot: `python bot.py`
-- Optional utility: periodically clean a GCS bucket prefix: `python clean_storage.py`
+## 8) Updating the bot
+- Pull latest changes locally, then resync with rsync or rerun `scripts/deploy_remote.sh`.
+- `.env` on the server is excluded from sync; keep it there.
+- Restart service after updates:
+```
+sudo systemctl restart video-bot.service
+```
 
-## Notes
-
-- Do not commit your `.env` file; this repo provides `.env.example` for reference.
-- Local folders like `venv/`, `__pycache__/`, and `counters/` are ignored via `.gitignore`.
-- See `description.md` for a deeper feature overview.
-
+## 9) Cleaning GCS outputs (optional)
+Run on the server if you want to wipe generated files periodically:
+```
+source venv/bin/activate
+python clean_storage.py
+```
+It uses `BUCKET_NAME`, `OBJECT_PREFIX`, and `CLEAN_INTERVAL_SECONDS` from `.env`.
